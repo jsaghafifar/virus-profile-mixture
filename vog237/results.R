@@ -3,8 +3,7 @@
        #### results_${inputFileBase}.csv (logL, numParams, branchLength, AIC)
 
 setwd('~/virus-profile-mixture/vog237')
-require(dplyr)
-require(stringr)
+require(tidyverse)
 filebase = 'test_vog' # set filebase for input+output here
 
 # extract .gz file
@@ -40,7 +39,6 @@ x_profile = 1
 x_weight = 1
 df_stats = tibble()
 df_profiles = tibble()
-df_weights = tibble()
 
 # grab results for each alignment
 for (i in seq_along(headers)) {
@@ -110,7 +108,6 @@ df_profiles = df_profiles |>
 # output files
 write.csv(df_stats, paste0('results_', filebase, '.csv'))
 write.csv(df_profiles, paste0('profiles_', filebase, '.csv'))
-write.csv(df_weights, paste0('weights_', filebase, '.csv'))
 
 ### insights
 # count of best model for each alignment, based on lowest AIC
@@ -120,8 +117,10 @@ df_stats |>
     ungroup() |>
     count(Model)
 
-tapply(df_stats$AIC, df_stats$Model, mean) |> sort() # avg AIC per model
-tapply(df_stats$BranchLength, df_stats$Model, mean) |> sort() # avg branch len
+df_stats$ModelBig = gsub('LG\\+C10.+', 'LG&C10', df_stats$Model)
+df_stats$ModelBig = gsub('\\+.+', '', df_stats$ModelBig)
+tapply(df_stats$AIC, df_stats$ModelBig, mean) |> sort() # avg AIC per model
+tapply(df_stats$BranchLength, df_stats$ModelBig, mean) |> sort() # avg len
 
 # mixture weights plot
 mm10 = df_profiles[which(df_profiles$MixtureModel == 'MM10'), c(1, 3, 4)]
